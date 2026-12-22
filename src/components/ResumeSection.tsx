@@ -64,7 +64,7 @@ export function ResumeSection() {
               data={`${PROFILE.resumeLocalUrl}#toolbar=1&navpanes=0&view=FitH`}
               type="application/pdf"
               aria-label="Ayush Saha Resume PDF"
-              className="w-full h-[640px] sm:h-[960px] lg:h-[1240px] block"
+              className="w-full h-[800px] sm:h-[1200px] lg:h-[1550px] block"
             >
               <div className="flex flex-col items-center justify-center py-24 px-6 text-center gap-4">
                 <GlassButton

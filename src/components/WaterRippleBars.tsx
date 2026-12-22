@@ -63,7 +63,8 @@ void main() {
 }
 `;
 
-// Display shader: crisp vertical blue bars + wave height normal refraction & specular glint
+// Display shader: layered translucent blue/cyan wave ribbons, fine vertical bars,
+// curving wireframe mesh lines, glowing crests, subtle sparkles + water ripple refraction
 const DISP_FRAG_SRC = `
 precision highp float;
 varying vec2 vUv;
@@ -73,6 +74,34 @@ uniform vec2 uRes;
 uniform vec3 uBarColor;
 uniform float uTime;
 
+// Smooth wave helper for the sweeping S-curve silhouette
+float mainWaveY(float x, float t) {
+  return 0.44
+    - 0.16 * sin(x * 3.14159 * 1.15 + 0.35)
+    + 0.17 * sin((x - 0.36) * 3.14159 * 1.65)
+    + 0.025 * sin(x * 6.2 + t * 0.38);
+}
+
+float secondWaveY(float x, float t) {
+  return 0.40
+    + 0.13 * sin(x * 3.14159 * 1.9 - 1.15)
+    + 0.07 * cos(x * 4.6 + t * 0.28)
+    + 0.02 * sin(x * 9.0 - t * 0.45);
+}
+
+float thirdWaveY(float x, float t) {
+  return 0.48
+    - 0.11 * sin((x + 0.12) * 3.14159 * 1.75)
+    + 0.08 * sin(x * 5.2 - t * 0.32);
+}
+
+// Fast pseudo-random hash for subtle sparkle particles
+float hash21(vec2 p) {
+  p = fract(p * vec2(123.34, 456.21));
+  p += dot(p, p + 45.32);
+  return fract(p.x * p.y);
+}
+
 void main() {
   float hL = texture2D(uState, vUv - vec2(uTexel.x, 0.0)).r;
   float hR = texture2D(uState, vUv + vec2(uTexel.x, 0.0)).r;
@@ -80,43 +109,140 @@ void main() {
   float hU = texture2D(uState, vUv + vec2(0.0, uTexel.y)).r;
 
   vec2 grad = vec2(hR - hL, hU - hD);
-  vec2 refractUv = vUv + grad * 0.34;
+  vec2 uv = vUv + grad * 0.26;
+  float x = uv.x;
+  float y = uv.y;
+  float t = uTime;
 
-  // Compute Nordify-inspired curved envelope extending edge-to-edge above the pill zone
-  float x = refractUv.x;
-  float wave = 0.84 - 0.44 * smoothstep(0.06, 0.7, x)
-             + 0.06 * sin(x * 5.8 - uTime * 0.45)
-             + 0.16 * smoothstep(0.72, 1.0, x);
+  // Harmonious ice-blue -> sky-blue -> luminous cyan palette driven by uBarColor
+  vec3 deepBlue  = mix(vec3(0.06, 0.42, 0.88), uBarColor * 0.86, 0.55);
+  vec3 midSky    = mix(vec3(0.22, 0.66, 0.96), mix(uBarColor, vec3(0.28, 0.72, 1.0), 0.5), 0.65);
+  vec3 cyanGlow  = mix(vec3(0.30, 0.88, 1.00), mix(uBarColor, vec3(0.45, 0.94, 1.0), 0.7), 0.5);
+  vec3 paleMist  = vec3(0.84, 0.94, 1.0);
 
-  // High-frequency crisp vertical stripes
-  float numBars = max(48.0, floor(uRes.x / 13.0));
-  float stripePhase = fract(refractUv.x * numBars);
-  float distToCenter = abs(stripePhase - 0.5);
-  float barWidth = mix(0.26, 0.16, smoothstep(0.0, 1.0, refractUv.y));
-  float barMask = 1.0 - smoothstep(barWidth - 0.052, barWidth + 0.052, distToCenter);
+  // Three gracefully weaving wave centerlines
+  float w1 = mainWaveY(x, t);
+  float w2 = secondWaveY(x, t);
+  float w3 = thirdWaveY(x, t);
 
-  // Extend saturated bars cleanly down to the pill zone edge with only a micro taper
-  float vGrad = smoothstep(wave, 0.02, refractUv.y);
-  float bottomFade = smoothstep(0.0, 0.035, vUv.y);
-  float bottomRich = smoothstep(0.52, 0.02, refractUv.y);
-  float alpha = barMask * pow(vGrad, 1.2) * bottomFade;
+  // Ribbon thicknesses vary gently across the card width
+  float thick1 = 0.085 + 0.045 * sin(x * 4.2 + 0.6);
+  float thick2 = 0.075 + 0.055 * cos(x * 3.8 - 0.5);
+  float thick3 = 0.095 + 0.035 * sin(x * 5.0 + 1.8);
 
-  // Soft misty bloom underneath bars
-  float softWash = pow(vGrad, 2.3) * 0.12 * bottomFade;
-  vec3 barTint = mix(uBarColor * 1.18 + vec3(0.18, 0.22, 0.28), uBarColor, bottomRich);
-  vec3 col = mix(vec3(1.0), barTint, clamp(alpha * 0.96 + softWash, 0.0, 1.0));
+  // Soft vertical distance from each wave centerline
+  float d1 = abs(y - w1);
+  float d2 = abs(y - w2);
+  float d3 = abs(y - w3);
 
-  // Glossy water-refraction caustic + specular highlight on ripple slope
+  // Keep top area airy for heading text & fade smoothly into white near bottom edge
+  float topAir = smoothstep(0.96, 0.72, vUv.y);
+  float botFade = smoothstep(0.0, 0.14, vUv.y);
+  float edgeMask = topAir * botFade;
+
+  // Start from pure crisp white background
+  vec3 col = vec3(1.0);
+
+  // --- Layer 1: Soft translucent wave ribbon washes ---
+  float fill1 = smoothstep(thick1 * 1.45, 0.0, d1);
+  float fill2 = smoothstep(thick2 * 1.55, 0.0, d2);
+  float fill3 = smoothstep(thick3 * 1.65, 0.0, d3);
+
+  col = mix(col, paleMist, fill3 * 0.42 * edgeMask);
+  col = mix(col, mix(midSky, paleMist, 0.35), fill1 * 0.46 * edgeMask);
+  col = mix(col, mix(deepBlue, cyanGlow, 0.45), fill2 * 0.36 * edgeMask);
+
+  // --- Layer 2: Fine vertical equalizer/ray bars riding the wave contour ---
+  float numBars = clamp(floor(uRes.x / 6.5), 76.0, 220.0);
+  float barPhase = fract(x * numBars);
+  float barDist = abs(barPhase - 0.5);
+  float barSharp = 1.0 - smoothstep(0.11, 0.25, barDist);
+
+  // Vertical rays reach subtly higher above the right crest & lower below the left trough
+  float rayUp = 0.16 + 0.22 * smoothstep(0.35, 0.88, x);
+  float rayDown = 0.14 + 0.24 * (1.0 - smoothstep(0.05, 0.55, x));
+
+  float barEnv1 = smoothstep(rayUp, 0.0, y - w1) * step(w1, y)
+                + smoothstep(rayDown, 0.0, w1 - y) * step(y, w1);
+  float barEnv2 = smoothstep(thick2 * 2.1, 0.0, d2);
+
+  // Add gentle vertical rhythm variation per bar
+  float barId = floor(x * numBars);
+  float barVar = 0.72 + 0.28 * sin(barId * 1.7 + x * 6.0);
+
+  float barAlpha = barSharp * max(barEnv1 * 0.72, barEnv2 * 0.62) * barVar * edgeMask;
+  vec3 barCol = mix(midSky, deepBlue, smoothstep(0.22, 0.0, d1) * 0.55 + 0.18);
+  // Subtle fade toward far tips of the vertical rays
+  barCol = mix(paleMist, barCol, smoothstep(0.28, 0.02, min(d1, d2)));
+  col = mix(col, barCol, clamp(barAlpha * 0.78, 0.0, 0.82));
+
+  // --- Layer 3: Sweeping parallel wireframe / mesh curves along the ribbons ---
+  float meshAcc = 0.0;
+  float meshCyan = 0.0;
+  for (int i = 0; i < 9; i++) {
+    float fi = float(i) / 8.0; // 0..1
+    float offset = (fi - 0.5) * 2.0; // -1..1
+
+    // Family A: twists gently along wave 1
+    float twistA = thick1 * offset * (0.45 + 0.55 * sin(x * 3.8 + fi * 1.2 + 0.3));
+    float lyA = w1 + twistA;
+    float lineA = 1.0 - smoothstep(0.0016, 0.0046, abs(y - lyA));
+    float fadeA = 0.28 + 0.52 * (1.0 - abs(offset));
+    meshAcc = max(meshAcc, lineA * fadeA);
+
+    // Family B: tighter glowing net crossing wave 2
+    float twistB = thick2 * offset * (0.35 + 0.65 * cos(x * 4.4 - fi * 0.9 - 0.6));
+    float lyB = w2 + twistB;
+    float lineB = 1.0 - smoothstep(0.0015, 0.0042, abs(y - lyB));
+    float fadeB = 0.24 + 0.58 * (1.0 - abs(offset));
+    meshCyan = max(meshCyan, lineB * fadeB);
+  }
+
+  col = mix(col, mix(midSky, deepBlue, 0.45), meshAcc * 0.58 * edgeMask);
+  col = mix(col, mix(midSky, cyanGlow, 0.6), meshCyan * 0.62 * edgeMask);
+
+  // --- Layer 4: Luminous glowing cyan crest lines ---
+  float glow1Wide = exp(-pow(d1 / 0.036, 2.0));
+  float glow1Core = exp(-pow(d1 / 0.0048, 2.0));
+  float glow2Wide = exp(-pow(d2 / 0.032, 2.0));
+  float glow2Core = exp(-pow(d2 / 0.0045, 2.0));
+
+  // Highlight crests more strongly where waves peak and dip cleanly
+  float crestMod = 0.55 + 0.45 * sin(x * 5.2 - 0.6);
+  float rimSoft = max(glow1Wide * (0.34 + 0.16 * crestMod), glow2Wide * 0.30);
+  float rimBright = max(glow1Core * (0.75 + 0.25 * crestMod), glow2Core * 0.70);
+
+  col = mix(col, cyanGlow, rimSoft * 0.52 * edgeMask);
+  col = mix(col, mix(cyanGlow, vec3(0.95, 0.995, 1.0), 0.72), rimBright * 0.85 * edgeMask);
+
+  // Crisp upper edge silhouette line for the third pale wave
+  float edge3 = exp(-pow((y - (w3 + thick3 * 0.65)) / 0.0038, 2.0));
+  col = mix(col, midSky, edge3 * 0.48 * edgeMask);
+
+  // --- Layer 5: Tiny drifting sparkle particles along the wave band ---
+  float nearBand = smoothstep(0.24, 0.02, min(d1, d2));
+  vec2 gridUv = vec2(x * 42.0, (y - t * 0.008) * 18.0);
+  vec2 cell = floor(gridUv);
+  vec2 local = fract(gridUv) - 0.5;
+  float rnd = hash21(cell);
+  if (rnd > 0.86) {
+    vec2 jitter = vec2(hash21(cell + 1.7) - 0.5, hash21(cell + 4.3) - 0.5) * 0.62;
+    float pDist = length(local - jitter);
+    float twinkle = 0.55 + 0.45 * sin(t * 2.4 + rnd * 40.0);
+    float spark = smoothstep(0.11, 0.0, pDist) * twinkle * nearBand * edgeMask;
+    col = mix(col, vec3(0.92, 0.99, 1.0), spark * 0.9);
+  }
+
+  // --- Layer 6: Glossy water-refraction caustic + specular glint on pointer ripple ---
   vec3 normal = normalize(vec3(-grad.x * 36.0, -grad.y * 36.0, 1.0));
   vec3 lightDir = normalize(vec3(-0.35, 0.65, 0.72));
   float spec = pow(max(dot(normal, lightDir), 0.0), 28.0);
   float slopeMag = clamp(length(grad) * 9.0, 0.0, 1.0);
 
-  // Faint cyan/blue caustic rim when water is disturbed
-  col = mix(col, vec3(0.82, 0.93, 1.0), slopeMag * 0.4);
-  col += vec3(0.95, 0.985, 1.0) * spec * slopeMag * 0.95;
+  col = mix(col, vec3(0.84, 0.95, 1.0), slopeMag * 0.36);
+  col += vec3(0.95, 0.99, 1.0) * spec * slopeMag * 0.9;
 
-  gl_FragColor = vec4(col, 1.0);
+  gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
 }
 `;
 
