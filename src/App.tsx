@@ -10,6 +10,7 @@ import { ResumeSection } from './components/ResumeSection';
 import { ProjectsSection } from './components/ProjectsSection';
 import { StarWaveContact } from './components/StarWaveContact';
 import { Footer } from './components/Footer';
+import { MonogramLoader } from './components/MonogramLoader';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -41,6 +42,7 @@ export function App() {
 
   return (
     <div className="relative min-h-screen bg-[#f1f6f9]">
+      <MonogramLoader />
       <Navbar />
       <main>
         <HeroSection />
