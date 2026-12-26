@@ -31,7 +31,7 @@ export const PROFILE = {
   collegeUrl: 'https://sit-siliguri.ac.in',
   resumeLocalUrl: '/Resume.pdf',
   resumeReleaseUrl:
-    'https://github.com/AyushSaha184/Resume/releases/download/latestt/Resume.pdf',
+    'https://github.com/AyushSaha184/Portfolio/releases/download/v0/Resume.pdf',
   headshot: '/ayush-saha-headshot.webp',
   heroHeadline:
     'I design and build AI systems, autonomous agents, and software that lasts.',
@@ -129,18 +129,18 @@ export const PROJECTS: ProjectItem[] = [
       'Automates pull request reviews using four parallel AI specialists (Security, Code Quality, Tests, Docs) with hybrid code retrieval, evidence-backed findings, and human-in-the-loop approval queues.',
     techStack: ['Python', 'FastAPI', 'LangGraph', 'Next.js', 'Redis', 'pgvector'],
     githubUrl: 'https://github.com/AyushSaha184/PRism',
-    surface: 'accent',
+    surface: 'dark',
   },
   {
-    id: 'eval-mcp',
-    title: 'Eval_MCP',
-    tag: 'Model Context Protocol Engine',
-    year: '2025',
+    id: 'playback-mcp',
+    title: 'Playback MCP',
+    tag: 'Android Video Debugging MCP',
+    year: '2026',
     description:
-      'A single-binary Model Context Protocol (MCP) server built natively in Go with 16 tools for prompt evaluation, RAG pipeline scoring, hallucination detection, regression tracking, and analytics.',
-    techStack: ['Go', 'FastMCP', 'Redis', 'REST API', 'Docker', 'Render'],
-    githubUrl: 'https://github.com/AyushSaha184/Eval_MCP',
-    surface: 'dark',
+      'Local Model Context Protocol (MCP) server over stdio with 17 tools for debugging Android video playback issues on emulators or devices via adb—capturing filtered Media3/ExoPlayer logs, errors, frame stats, and repro bundles.',
+    techStack: ['Python', 'MCP', 'adb', 'Android'],
+    githubUrl: 'https://github.com/AyushSaha184/Playback_MCP',
+    surface: 'accent',
   },
   {
     id: 'intellidocs',
@@ -152,7 +152,51 @@ export const PROJECTS: ProjectItem[] = [
     techStack: ['FastAPI', 'LangChain', 'Qdrant', 'FAISS', 'Redis', 'Supabase'],
     demoUrl: 'https://intelli-docs-five.vercel.app',
     githubUrl: 'https://github.com/AyushSaha184/IntelliDocs',
+    surface: 'dark',
+  },
+  {
+    id: 'eval-mcp',
+    title: 'Eval_MCP',
+    tag: 'Model Context Protocol Engine',
+    year: '2025',
+    description:
+      'A single-binary Model Context Protocol (MCP) server built natively in Go with 16 tools for prompt evaluation, RAG pipeline scoring, hallucination detection, regression tracking, and analytics.',
+    techStack: ['Go', 'FastMCP', 'Redis', 'REST API', 'Docker', 'Render'],
+    githubUrl: 'https://github.com/AyushSaha184/Eval_MCP',
     surface: 'accent',
+  },
+  {
+    id: 'excavplayer',
+    title: 'ExcavPlayer',
+    tag: 'Offline Android Video Player',
+    year: '2026',
+    description:
+      'Modern, privacy-first offline Android video player with modern UI/UX and features.',
+    techStack: ['Kotlin', 'Jetpack Compose', 'Media3', 'ExoPlayer', 'Android'],
+    githubUrl: 'https://github.com/AyushSaha184/ExcavPlayer',
+    surface: 'dark',
+  },
+  {
+    id: 'fitrack',
+    title: 'FiTrack',
+    tag: 'Mobile Fitness Tracker',
+    year: '2025',
+    description:
+      'All-in-one mobile fitness tracking application built with React Native, featuring MobX state management, Firebase authentication, MMKV local storage, and automated release builds.',
+    techStack: ['React Native', 'TypeScript', 'MobX', 'Firebase'],
+    githubUrl: 'https://github.com/AyushSaha184/FiTrack',
+    surface: 'accent',
+  },
+  {
+    id: 'booking-app',
+    title: 'booking-app',
+    tag: 'Full-Stack Reservation System',
+    year: '2025',
+    description:
+      'Full-stack appointment and reservation scheduling platform built with Next.js 15, Drizzle ORM, Neon Serverless PostgreSQL, Upstash Redis rate limiting, Twilio SMS alerts, and Google Calendar sync.',
+    techStack: ['Next.js', 'TypeScript', 'Drizzle ORM', 'Neon Postgres', 'Upstash Redis', 'Twilio API'],
+    githubUrl: 'https://github.com/AyushSaha184/booking-app',
+    surface: 'dark',
   },
   {
     id: 'testacode',
@@ -164,29 +208,7 @@ export const PROJECTS: ProjectItem[] = [
     techStack: ['Python', 'FastAPI', 'React', 'TypeScript', 'PostgreSQL'],
     demoUrl: 'https://testa-code.vercel.app',
     githubUrl: 'https://github.com/AyushSaha184/TestaCode',
-    surface: 'dark',
-  },
-  {
-    id: 'booking-app',
-    title: 'booking-app',
-    tag: 'Full-Stack Reservation System',
-    year: '2025',
-    description:
-      'Full-stack appointment and reservation scheduling platform built with Next.js 15, Drizzle ORM, Neon Serverless PostgreSQL, Upstash Redis rate limiting, Twilio SMS alerts, and Google Calendar sync.',
-    techStack: ['Next.js', 'TypeScript', 'Drizzle ORM', 'Neon Postgres', 'Upstash Redis', 'Twilio API'],
-    githubUrl: 'https://github.com/AyushSaha184/booking-app',
     surface: 'accent',
-  },
-  {
-    id: 'fitrack',
-    title: 'FiTrack',
-    tag: 'Mobile Fitness Tracker',
-    year: '2025',
-    description:
-      'All-in-one mobile fitness tracking application built with React Native, featuring MobX state management, Firebase authentication, MMKV local storage, and automated release builds.',
-    techStack: ['React Native', 'TypeScript', 'MobX', 'Firebase'],
-    githubUrl: 'https://github.com/AyushSaha184/FiTrack',
-    surface: 'dark',
   },
 ];
 

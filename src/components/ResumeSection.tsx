@@ -8,7 +8,7 @@ export function ResumeSection() {
 
   const handleDownload = () => {
     const a = document.createElement('a');
-    a.href = PROFILE.resumeLocalUrl;
+    a.href = PROFILE.resumeReleaseUrl;
     a.download = 'Ayush_Saha_Resume.pdf';
     document.body.appendChild(a);
     a.click();
