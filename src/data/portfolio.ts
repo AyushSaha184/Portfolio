@@ -38,7 +38,7 @@ export const PROFILE = {
   heroSubtitle:
     'Fourth-year Computer Science student specializing in RAG, MCPs and Automation Agents.',
   bioLead:
-    'Hey everyone! I am Ayush Saha, a fourth-year Computer Science student and aspiring GenAI Engineer. I am currently looking for my first opportunity in GenA field as a fresher. These days, I am diving deeper into how the libraries I use actually work under the hood and learning how to build production-ready systems.',
+    'Hey everyone! I am Ayush Saha, a fourth-year Computer Science student and aspiring GenAI Engineer. I am currently looking for my first opportunity in GenAI field as a fresher. These days, I am diving deeper into how the libraries I use actually work under the hood and learning how to build production-ready systems.',
   bioGoal:
     'The current goal is to keep upskilling in my field, build cool stuff, and get more hands-on experience in this field.',
 };
@@ -213,7 +213,6 @@ export const PROJECTS: ProjectItem[] = [
 ];
 
 export const NAV_ITEMS = [
-  { label: 'START', href: '#start' },
   { label: 'ABOUT', href: '#about' },
   { label: 'SKILLS', href: '#skills' },
   { label: 'RESUME', href: '#resume' },

@@ -275,6 +275,7 @@ export function ProjectsSection() {
         <div
           id="contact"
           ref={expandTrackRef}
+          data-scroll-align="end"
           className="relative z-20 -mt-10 sm:-mt-16 min-h-[150dvh] sm:min-h-[168dvh] flex flex-col overflow-x-clip"
         >
           <div className="sticky top-0 w-full min-h-[100dvh] flex justify-center items-start">

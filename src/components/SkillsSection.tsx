@@ -254,8 +254,14 @@ export function SkillsSection() {
     };
 
     const onScroll = () => {
-      const lockY = getLockScrollY();
       const y = window.scrollY;
+      const bypassUntil = (window as unknown as { __skillsGateBypassUntil?: number }).__skillsGateBypassUntil ?? 0;
+      if (performance.now() < bypassUntil) {
+        prevScrollYRef.current = y;
+        return;
+      }
+
+      const lockY = getLockScrollY();
       const prevY = prevScrollYRef.current;
       const cur = indexRef.current;
       const now = performance.now();
@@ -276,6 +282,21 @@ export function SkillsSection() {
       prevScrollYRef.current = y;
     };
 
+    const onAnchorJump = (e: Event) => {
+      const { targetY, sectionId } = (e as CustomEvent<{ targetY: number; sectionId: string }>).detail;
+      const lockY = getLockScrollY();
+      prevScrollYRef.current = targetY;
+
+      if (sectionId === 'skills') return;
+      if (targetY < lockY - 24 && indexRef.current !== 0) {
+        indexRef.current = 0;
+        setIndex(0);
+      } else if (targetY > lockY + 24 && indexRef.current !== count - 1) {
+        indexRef.current = count - 1;
+        setIndex(count - 1);
+      }
+    };
+
     // Capture phase ensures we intercept wheel events before Lenis handles them
     window.addEventListener('wheel', onWheel, { passive: false, capture: true });
     window.addEventListener('touchstart', onTouchStart, { passive: true, capture: true });
@@ -283,6 +304,7 @@ export function SkillsSection() {
     window.addEventListener('touchend', onTouchEnd, { passive: true, capture: true });
     window.addEventListener('keydown', onKeyDown, { capture: true });
     window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('skills:anchor-jump', onAnchorJump);
 
     return () => {
       window.removeEventListener('wheel', onWheel, { capture: true });
@@ -291,6 +313,7 @@ export function SkillsSection() {
       window.removeEventListener('touchend', onTouchEnd, { capture: true });
       window.removeEventListener('keydown', onKeyDown, { capture: true });
       window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('skills:anchor-jump', onAnchorJump);
     };
   }, [count]);
 
@@ -323,6 +346,7 @@ export function SkillsSection() {
       {/* Flex Carousel stage with invisible curved liquid-lens edge bend */}
       <div
         ref={cardStageRef}
+        data-scroll-center
         className="relative w-full py-4"
         style={{ perspective: '1600px' }}
       >
