@@ -72,6 +72,11 @@ html {
   text-rendering: optimizeLegibility;
 }
 
+section[id],
+#contact {
+  scroll-margin-top: calc(5.25rem + env(safe-area-inset-top, 0px));
+}
+
 html.lenis,
 html.lenis body {
   height: auto;

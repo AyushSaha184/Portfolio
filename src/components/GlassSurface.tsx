@@ -65,38 +65,50 @@ type GlassButtonProps = {
   dark?: boolean;
 } & React.ButtonHTMLAttributes<HTMLButtonElement>;
 
-export function GlassButton({
-  children,
-  className = '',
-  options,
-  dark = false,
-  ...rest
-}: GlassButtonProps) {
-  const ref = useRef<HTMLButtonElement>(null);
+export const GlassButton = React.forwardRef<HTMLButtonElement, GlassButtonProps>(
+  function GlassButton(
+    {
+      children,
+      className = '',
+      options,
+      dark = false,
+      ...rest
+    },
+    forwardedRef
+  ) {
+    const ref = useRef<HTMLButtonElement>(null);
 
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const glass = initGlass(el, options);
-    const rafId = requestAnimationFrame(() => glass.update());
-    return () => {
-      cancelAnimationFrame(rafId);
-      glass.destroy();
+    const setRef = (node: HTMLButtonElement | null) => {
+      (ref as React.MutableRefObject<HTMLButtonElement | null>).current = node;
+      if (typeof forwardedRef === 'function') forwardedRef(node);
+      else if (forwardedRef) forwardedRef.current = node;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
-  return (
-    <button
-      ref={ref}
-      className={className}
-      data-lg-dark={dark ? '' : undefined}
-      {...rest}
-    >
-      {children}
-    </button>
-  );
-}
+    useEffect(() => {
+      const el = ref.current;
+      if (!el) return;
+      const glass = initGlass(el, options);
+      const rafId = requestAnimationFrame(() => glass.update());
+      return () => {
+        cancelAnimationFrame(rafId);
+        glass.destroy();
+      };
+      // Intentionally initialize once per host element
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
+    return (
+      <button
+        ref={setRef}
+        className={className}
+        data-lg-dark={dark ? '' : undefined}
+        {...rest}
+      >
+        {children}
+      </button>
+    );
+  }
+);
 
 type GlassAnchorProps = {
   children: React.ReactNode;

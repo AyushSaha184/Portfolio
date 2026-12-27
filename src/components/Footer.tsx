@@ -85,13 +85,13 @@ export function Footer() {
               <p className="text-[13px] font-medium text-[#8d98a4] mb-4">
                 Follow
               </p>
-              <div className="flex items-center gap-3.5 text-[#0f1318]">
+              <div className="flex items-center gap-1 text-[#0f1318]">
                 <a
                   href={PROFILE.linkedin}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="LinkedIn"
-                  className="hover:text-[#0099ff] transition-colors"
+                  className="inline-flex min-w-[44px] min-h-[44px] items-center justify-center rounded-full hover:text-[#0099ff] hover:bg-black/[0.04] transition-colors"
                 >
                   <Linkedin className="w-6 h-6" />
                 </a>
@@ -100,7 +100,7 @@ export function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="GitHub"
-                  className="hover:text-[#0099ff] transition-colors"
+                  className="inline-flex min-w-[44px] min-h-[44px] items-center justify-center rounded-full hover:text-[#0099ff] hover:bg-black/[0.04] transition-colors"
                 >
                   <Github className="w-6 h-6" />
                 </a>

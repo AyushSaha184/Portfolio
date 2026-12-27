@@ -5,6 +5,7 @@ import { GlassButton } from './GlassSurface';
 
 const CARD_GAP_PX = 28;
 const SWIPE_COOLDOWN_MS = 550;
+const TOUCH_COOLDOWN_MS = 380;
 
 export function SkillsSection() {
   const [index, setIndex] = useState(0);
@@ -157,7 +158,7 @@ export function SkillsSection() {
       const y = window.scrollY;
       const now = performance.now();
       const cur = indexRef.current;
-      const coolingDown = now - lastStepTimeRef.current < SWIPE_COOLDOWN_MS;
+      const coolingDown = now - lastStepTimeRef.current < TOUCH_COOLDOWN_MS;
       const atLock = Math.abs(y - lockY) <= 24;
 
       if (deltaY > 0) {
@@ -337,9 +338,17 @@ export function SkillsSection() {
               love
             </span>
           </h2>
-          <span className="text-[14px] font-semibold tracking-[0.06em] text-[#66717e] tabular-nums pb-2">
-            {String(index + 1).padStart(2, '0')} / {String(count).padStart(2, '0')}
-          </span>
+          <div className="flex items-center gap-3 pb-1">
+            <a
+              href="#resume"
+              className="inline-flex min-h-[44px] items-center px-3 rounded-full text-[13px] font-semibold text-[#535c66] hover:text-[#0f1318] transition-colors underline decoration-black/20 underline-offset-4"
+            >
+              Skip to resume
+            </a>
+            <span className="text-[14px] font-semibold tracking-[0.06em] text-[#66717e] tabular-nums">
+              {String(index + 1).padStart(2, '0')} / {String(count).padStart(2, '0')}
+            </span>
+          </div>
         </div>
       </div>
 
