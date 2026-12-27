@@ -25,6 +25,7 @@ export function App() {
       smoothWheel: true,
       duration: 1.15,
     });
+    (window as unknown as { __lenis?: Lenis }).__lenis = lenis;
 
     lenis.on('scroll', ScrollTrigger.update);
 
@@ -36,6 +37,7 @@ export function App() {
 
     return () => {
       gsap.ticker.remove(tickerCb);
+      delete (window as unknown as { __lenis?: Lenis }).__lenis;
       lenis.destroy();
     };
   }, []);

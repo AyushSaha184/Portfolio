@@ -3,13 +3,29 @@ import { Github, Menu, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { NAV_ITEMS, PROFILE } from '../data/portfolio';
 import { GlassButton, GlassLink, GlassSurface } from './GlassSurface';
+import GradualBlur from './GradualBlur';
 
 export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
     <header className="fixed top-0 left-0 right-0 z-[100] pointer-events-none">
-      <div className="container-shell pt-[max(1rem,env(safe-area-inset-top,0px))] sm:pt-[max(1.25rem,env(safe-area-inset-top,0px))] flex items-center justify-between gap-2.5 sm:gap-4">
+      <GradualBlur
+        position="top"
+        target="page"
+        height="6rem"
+        strength={2}
+        layers={8}
+        curve="linear"
+        exponential
+        tint="rgba(241, 246, 249, 0.6)"
+        autoHide
+        opacity={1}
+        saturation={1}
+        hoverIntensity={1}
+        zIndex={0}
+      />
+      <div className="container-shell relative z-10 pt-[max(1rem,env(safe-area-inset-top,0px))] sm:pt-[max(1.25rem,env(safe-area-inset-top,0px))] flex items-center justify-between gap-2.5 sm:gap-4">
         {/* Left: Plain "Portfolio" text in black — NO logo */}
         <a
           href="#start"
@@ -90,7 +106,7 @@ export function Navbar() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -12, scale: 0.98 }}
             transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:hidden pointer-events-auto mx-4 sm:mx-6 mt-3 p-4 sm:p-5 max-h-[calc(100dvh-5.5rem)] overflow-y-auto rounded-3xl bg-white/95 backdrop-blur-xl border border-black/10 shadow-[0_24px_56px_rgba(12,18,26,0.16)]"
+            className="lg:hidden relative z-10 pointer-events-auto mx-4 sm:mx-6 mt-3 p-4 sm:p-5 max-h-[calc(100dvh-5.5rem)] overflow-y-auto rounded-3xl bg-white/95 backdrop-blur-xl border border-black/10 shadow-[0_24px_56px_rgba(12,18,26,0.16)]"
           >
             <nav className="flex flex-col gap-1">
               {NAV_ITEMS.map((item) => (
