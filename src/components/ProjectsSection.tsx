@@ -343,7 +343,7 @@ export function ProjectsSection() {
                         <span className="fold-send-label inline-flex items-center gap-2.5">
                           <span>{sendStage === 'sent' ? 'Opening email client' : 'Send message'}</span>
                           {sendStage === 'sent' ? (
-                            <Check className="fold-send-check w-4 h-4 text-[#00a875]" />
+                            <Check className="fold-send-check w-4 h-4 text-[#0f1318]" />
                           ) : (
                             <ArrowUpRight className="w-4 h-4 text-[#0f1318] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                           )}
@@ -360,7 +360,7 @@ export function ProjectsSection() {
                       >
                         <path
                           d="M 4 50 Q 46 34 104 4"
-                          stroke="#0099ff"
+                          stroke="#0f1318"
                           strokeWidth="1.6"
                           strokeLinecap="round"
                           strokeDasharray="4 5"
@@ -379,7 +379,8 @@ export function ProjectsSection() {
                         />
                         <path
                           d="M21.5 3.5L9.8 14L12.6 21.3L21.5 3.5Z"
-                          fill="#0099ff"
+                          fill="#0f1318"
+                          fillOpacity="0.72"
                         />
                         <path
                           d="M9.8 14L12.6 21.3L14.5 16.5L9.8 14Z"

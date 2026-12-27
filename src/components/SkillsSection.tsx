@@ -21,7 +21,7 @@ export function SkillsSection() {
 
   const filterId = `liquid-drag-${useId().replace(/:/g, '')}`;
   const cardRef = useRef<HTMLDivElement>(null);
-  const contentRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   const shineRef = useRef<HTMLDivElement>(null);
   const turbRef = useRef<SVGFETurbulenceElement>(null);
   const dispRef = useRef<SVGFEDisplacementMapElement>(null);
@@ -56,10 +56,10 @@ export function SkillsSection() {
   }, []);
 
   const applyRestState = useCallback(() => {
-    if (contentRef.current) {
-      contentRef.current.style.filter = '';
-      contentRef.current.style.transform = '';
-      contentRef.current.style.willChange = '';
+    if (stageRef.current) {
+      stageRef.current.style.filter = '';
+      stageRef.current.style.transform = '';
+      stageRef.current.style.willChange = '';
     }
     if (shineRef.current) {
       shineRef.current.style.opacity = '0';
@@ -71,9 +71,9 @@ export function SkillsSection() {
 
   const tick = useCallback(
     (now: number) => {
-      const content = contentRef.current;
+      const stage = stageRef.current;
       const shine = shineRef.current;
-      if (!content) {
+      if (!stage) {
         rafRef.current = null;
         return;
       }
@@ -120,12 +120,13 @@ export function SkillsSection() {
         return;
       }
 
-      // Liquid displacement + chromatic dispersion
+      // Liquid displacement + chromatic dispersion strictly on the upper stage
+      // so the bottom GlassButton pills never shift color or lose refraction
       if (!reducedMotionRef.current && energy > 0.004) {
-        const dispScale = energy * 24 * LIQUID_DRAG.distortion;
-        const chromOffset = energy * 5.2 * LIQUID_DRAG.dispersion * dirSign;
-        const freqX = (0.011 + energy * 0.008).toFixed(4);
-        const freqY = (0.026 + velNorm * 0.014).toFixed(4);
+        const dispScale = energy * 22 * LIQUID_DRAG.distortion;
+        const chromOffset = energy * 4.6 * LIQUID_DRAG.dispersion * dirSign;
+        const freqX = (0.008 + energy * 0.006).toFixed(4);
+        const freqY = (0.018 + velNorm * 0.01).toFixed(4);
 
         if (turbRef.current) {
           turbRef.current.setAttribute('baseFrequency', `${freqX} ${freqY}`);
@@ -140,14 +141,14 @@ export function SkillsSection() {
           bOffRef.current.setAttribute('dx', (-chromOffset).toFixed(2));
         }
 
-        content.style.willChange = 'transform, filter';
-        content.style.filter = `url(#${filterId})`;
+        stage.style.willChange = 'transform, filter';
+        stage.style.filter = `url(#${filterId})`;
 
         // Elastic translate + subtle liquid stretch/skew during drag/pulse
         const translateX = d.dx * 0.28;
         const skewX = Math.max(-3.5, Math.min(3.5, -(d.vx * 1.4 + d.dx * 0.008)));
         const stretch = 1 + energy * 0.028;
-        content.style.transform = `translate3d(${translateX.toFixed(2)}px, 0, 0) skewX(${skewX.toFixed(2)}deg) scale(${stretch.toFixed(4)})`;
+        stage.style.transform = `translate3d(${translateX.toFixed(2)}px, 0, 0) skewX(${skewX.toFixed(2)}deg) scale(${stretch.toFixed(4)})`;
 
         if (shine) {
           const sx = d.engaged
@@ -158,8 +159,8 @@ export function SkillsSection() {
           shine.style.background = `radial-gradient(62% 85% at ${sx.toFixed(1)}% ${sy.toFixed(1)}%, rgba(255,255,255,0.58) 0%, rgba(210,238,255,0.22) 32%, rgba(255,255,255,0) 70%)`;
         }
       } else {
-        content.style.filter = '';
-        content.style.transform = `translate3d(${(d.dx * 0.2).toFixed(2)}px, 0, 0)`;
+        stage.style.filter = '';
+        stage.style.transform = `translate3d(${(d.dx * 0.2).toFixed(2)}px, 0, 0)`;
         if (shine) shine.style.opacity = '0';
       }
 
@@ -327,7 +328,7 @@ export function SkillsSection() {
             <feTurbulence
               ref={turbRef}
               type="fractalNoise"
-              baseFrequency="0.011 0.026"
+              baseFrequency="0.008 0.018"
               numOctaves="2"
               seed="7"
               result="noise"
@@ -409,45 +410,44 @@ export function SkillsSection() {
             </GlassButton>
           </div>
 
-          {/* Stationary Card Viewport: keeps overflow-hidden strictly on the canvas layer
-              above the button row so liquid-glass pills stay on pure white with zero lines behind them */}
+          {/* Stationary Card Viewport: keeps overflow-hidden & liquid-drag filter strictly
+              on the upper stage so liquid-glass pills stay on pure white with zero color bleed */}
           <div
             ref={cardRef}
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
             onPointerUp={finishDrag}
             onPointerCancel={finishDrag}
-            className="relative rounded-[24px] sm:rounded-[32px] bg-white shadow-[0_28px_72px_-28px_rgba(12,26,48,0.16)] border border-black/[0.05] overflow-hidden touch-pan-y cursor-grab active:cursor-grabbing"
+            className="relative rounded-[24px] sm:rounded-[32px] bg-white shadow-[0_28px_72px_-28px_rgba(12,26,48,0.16)] border border-black/[0.05] touch-pan-y cursor-grab active:cursor-grabbing"
           >
-            {/* Dynamic liquid glass shine overlay (hidden at rest) */}
-            <div
-              ref={shineRef}
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 z-20 rounded-[24px] sm:rounded-[32px] opacity-0 transition-opacity duration-200"
-            />
+            <div className="relative w-full min-h-[440px] sm:min-h-[520px] lg:min-h-[560px] flex flex-col justify-between select-none">
+              {/* Upper area: liquid-drag warp + chromatic dispersion + shine stay strictly here */}
+              <div className="relative w-full flex-1 min-h-[320px] sm:min-h-[380px] lg:min-h-[420px] rounded-t-[24px] sm:rounded-t-[32px] overflow-hidden">
+                {/* Dynamic liquid glass shine overlay (hidden at rest) */}
+                <div
+                  ref={shineRef}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 z-20 opacity-0 transition-opacity duration-200"
+                />
 
-            <div
-              ref={contentRef}
-              className="relative w-full min-h-[440px] sm:min-h-[520px] lg:min-h-[560px] flex flex-col justify-between select-none"
-            >
-              {/* Upper area: bars extend edge-to-edge to the top corners and right down to the button zone */}
-              <div className="relative w-full flex-1 min-h-[320px] sm:min-h-[380px] lg:min-h-[420px]">
-                <div className="absolute inset-0 rounded-t-[24px] sm:rounded-t-[32px] overflow-hidden">
-                  <WaterRippleBars color={active.waveHue} />
-                </div>
+                <div ref={stageRef} className="relative w-full h-full">
+                  <div className="absolute inset-0">
+                    <WaterRippleBars color={active.waveHue} />
+                  </div>
 
-                {/* Animated Heading sitting cleanly over the upper white zone */}
-                <div className="relative z-10 w-full px-5 pt-6 sm:px-10 sm:pt-10 lg:px-14 lg:pt-12 pointer-events-none">
-                  <h3
-                    key={active.id}
-                    className={`${headingAnim} text-[clamp(1.85rem,1.2rem+3vw,3.75rem)] font-medium leading-[1.06] tracking-[-0.036em] text-[#0f1318] max-w-[22ch]`}
-                  >
-                    {active.title}
-                  </h3>
+                  {/* Animated Heading sitting cleanly over the upper white zone */}
+                  <div className="relative z-10 w-full px-5 pt-6 sm:px-10 sm:pt-10 lg:px-14 lg:pt-12 pointer-events-none">
+                    <h3
+                      key={active.id}
+                      className={`${headingAnim} text-[clamp(1.85rem,1.2rem+3vw,3.75rem)] font-medium leading-[1.06] tracking-[-0.036em] text-[#0f1318] max-w-[22ch]`}
+                    >
+                      {active.title}
+                    </h3>
+                  </div>
                 </div>
               </div>
 
-              {/* Bottom: Libraries / Skills as Liquid Glass Pills on clean white */}
+              {/* Bottom: Libraries / Skills as Liquid Glass Pills on clean white — untouched by SVG filter */}
               <div className="relative z-10 w-full px-5 pb-6 pt-4 sm:px-10 sm:pb-9 sm:pt-5 lg:px-14 lg:pb-11 flex flex-wrap gap-2 sm:gap-3">
                 {active.skills.map((skill, i) => (
                   <GlassButton
