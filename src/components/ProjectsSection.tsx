@@ -16,7 +16,14 @@ export function ProjectsSection() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
-  const [sent, setSent] = useState(false);
+  const [sendStage, setSendStage] = useState<'idle' | 'folding' | 'flying' | 'sent'>('idle');
+  const sendTimersRef = useRef<number[]>([]);
+
+  useEffect(() => {
+    return () => {
+      sendTimersRef.current.forEach((id) => window.clearTimeout(id));
+    };
+  }, []);
 
   useEffect(() => {
     const track = expandTrackRef.current;
@@ -80,13 +87,35 @@ export function ProjectsSection() {
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
+    if (sendStage === 'folding' || sendStage === 'flying') return;
+
+    sendTimersRef.current.forEach((id) => window.clearTimeout(id));
+    sendTimersRef.current = [];
+
     const subject = encodeURIComponent(`Portfolio inquiry from ${name || 'visitor'}`);
     const body = encodeURIComponent(
       `Name: ${name}\nEmail: ${email}\n\n${message}`
     );
-    window.location.href = `mailto:${PROFILE.email}?subject=${subject}&body=${body}`;
-    setSent(true);
-    setTimeout(() => setSent(false), 5000);
+    const mailtoHref = `mailto:${PROFILE.email}?subject=${subject}&body=${body}`;
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (prefersReduced) {
+      window.location.href = mailtoHref;
+      setSendStage('sent');
+      sendTimersRef.current.push(window.setTimeout(() => setSendStage('idle'), 4500));
+      return;
+    }
+
+    // Fold button -> launch paper plane -> confirm & open email client
+    setSendStage('folding');
+    sendTimersRef.current.push(
+      window.setTimeout(() => setSendStage('flying'), 340),
+      window.setTimeout(() => {
+        setSendStage('sent');
+        window.location.href = mailtoHref;
+      }, 880),
+      window.setTimeout(() => setSendStage('idle'), 5200)
+    );
   };
 
   // Continues seamlessly from ResumeSection's bottom-center exit (x = 720) into a fluid S-curve across Projects
@@ -304,18 +333,61 @@ export function ProjectsSection() {
                   </label>
 
                   <div className="pt-2 flex flex-wrap items-center gap-4">
-                    <GlassButton
-                      type="submit"
-                      className="glass-btn-light group inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full text-[#0f1318] text-[15px] font-semibold transition-transform duration-200 hover:-translate-y-[2px]"
-                      options={{ radius: 26, rim: 1.1, blur: 2, reflect: true }}
-                    >
-                      <span>{sent ? 'Opening email client' : 'Send message'}</span>
-                      {sent ? (
-                        <Check className="w-4 h-4 text-[#0f1318]" />
-                      ) : (
-                        <ArrowUpRight className="w-4 h-4 text-[#0f1318] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                      )}
-                    </GlassButton>
+                    <div className="relative inline-flex">
+                      <GlassButton
+                        type="submit"
+                        data-stage={sendStage}
+                        className="fold-send-btn glass-btn-light group relative inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full text-[#0f1318] text-[15px] font-semibold transition-transform duration-200 hover:-translate-y-[2px]"
+                        options={{ radius: 26, rim: 1.1, blur: 2, reflect: true }}
+                      >
+                        <span className="fold-send-label inline-flex items-center gap-2.5">
+                          <span>{sendStage === 'sent' ? 'Opening email client' : 'Send message'}</span>
+                          {sendStage === 'sent' ? (
+                            <Check className="fold-send-check w-4 h-4 text-[#00a875]" />
+                          ) : (
+                            <ArrowUpRight className="w-4 h-4 text-[#0f1318] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                          )}
+                        </span>
+                      </GlassButton>
+
+                      {/* Folded paper plane + subtle dashed takeoff trail */}
+                      <svg
+                        aria-hidden="true"
+                        data-stage={sendStage}
+                        className="fold-send-trail"
+                        viewBox="0 0 110 54"
+                        fill="none"
+                      >
+                        <path
+                          d="M 4 50 Q 46 34 104 4"
+                          stroke="#0099ff"
+                          strokeWidth="1.6"
+                          strokeLinecap="round"
+                          strokeDasharray="4 5"
+                        />
+                      </svg>
+                      <svg
+                        aria-hidden="true"
+                        data-stage={sendStage}
+                        className="fold-send-plane w-6 h-6"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                      >
+                        <path
+                          d="M21.5 3.5L2.5 11.2L9.8 14L21.5 3.5Z"
+                          fill="#0f1318"
+                        />
+                        <path
+                          d="M21.5 3.5L9.8 14L12.6 21.3L21.5 3.5Z"
+                          fill="#0099ff"
+                        />
+                        <path
+                          d="M9.8 14L12.6 21.3L14.5 16.5L9.8 14Z"
+                          fill="#0b1117"
+                          fillOpacity="0.45"
+                        />
+                      </svg>
+                    </div>
                   </div>
                 </form>
               </div>

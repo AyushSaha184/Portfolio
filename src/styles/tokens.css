@@ -318,6 +318,186 @@ video {
   }
 }
 
+/* Fold-send micro-interaction for the contact submit button */
+.fold-send-btn {
+  perspective: 600px;
+  overflow: visible;
+}
+
+.fold-send-btn[data-stage='folding'] {
+  animation: fold-send-crease 0.36s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.fold-send-btn[data-stage='flying'] {
+  animation: fold-send-launch-bg 0.56s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.fold-send-btn[data-stage='sent'] {
+  animation: fold-send-unfold 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes fold-send-crease {
+  0% {
+    transform: perspective(600px) rotateX(0deg) scale(1);
+  }
+  50% {
+    transform: perspective(600px) rotateX(22deg) scale(0.95, 0.86);
+  }
+  100% {
+    transform: perspective(600px) rotateX(10deg) scale(0.92, 0.84);
+  }
+}
+
+@keyframes fold-send-launch-bg {
+  0% {
+    transform: perspective(600px) rotateX(10deg) scale(0.92, 0.84);
+  }
+  45% {
+    transform: perspective(600px) rotateX(0deg) scale(1.03, 0.96);
+  }
+  100% {
+    transform: perspective(600px) rotateX(0deg) scale(1);
+  }
+}
+
+@keyframes fold-send-unfold {
+  0% {
+    transform: perspective(600px) rotateX(-12deg) scale(0.96);
+  }
+  100% {
+    transform: perspective(600px) rotateX(0deg) scale(1);
+  }
+}
+
+.fold-send-plane {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  pointer-events: none;
+  z-index: 20;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.6) rotate(-8deg);
+}
+
+.fold-send-plane[data-stage='folding'] {
+  animation: fold-plane-form 0.36s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.fold-send-plane[data-stage='flying'] {
+  animation: fold-plane-takeoff 0.56s cubic-bezier(0.5, 0, 0.2, 1) forwards;
+}
+
+@keyframes fold-plane-form {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.45) rotate(-18deg);
+  }
+  65% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.12) rotate(-6deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-52%, -48%) scale(1.05) rotate(-10deg);
+  }
+}
+
+@keyframes fold-plane-takeoff {
+  0% {
+    opacity: 1;
+    transform: translate(-52%, -48%) scale(1.05) rotate(-10deg);
+  }
+  20% {
+    opacity: 1;
+    transform: translate(-64%, -40%) scale(1.0) rotate(-16deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + 140px), calc(-50% - 76px)) scale(0.75) rotate(-26deg);
+  }
+}
+
+.fold-send-trail {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 110px;
+  height: 54px;
+  pointer-events: none;
+  z-index: 15;
+  opacity: 0;
+  transform: translate(-18px, -46px);
+}
+
+.fold-send-trail[data-stage='flying'] {
+  animation: fold-trail-fade 0.56s ease-out forwards;
+}
+
+.fold-send-trail path {
+  stroke-dasharray: 120;
+  stroke-dashoffset: 120;
+}
+
+.fold-send-trail[data-stage='flying'] path {
+  animation: fold-trail-draw 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes fold-trail-draw {
+  0% {
+    stroke-dashoffset: 120;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes fold-trail-fade {
+  0% {
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.fold-send-label {
+  transition: opacity 0.2s ease, transform 0.25s var(--ease-out);
+}
+
+.fold-send-btn[data-stage='folding'] .fold-send-label,
+.fold-send-btn[data-stage='flying'] .fold-send-label {
+  opacity: 0;
+  transform: scale(0.86);
+}
+
+.fold-send-check {
+  animation: fold-check-pop 0.34s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes fold-check-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.5) rotate(-18deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fold-send-btn,
+  .fold-send-plane,
+  .fold-send-trail,
+  .fold-send-trail path,
+  .fold-send-check {
+    animation: none !important;
+  }
+}
+
 /* Custom focus styles */
 :focus-visible {
   outline: 2px solid var(--accent);
