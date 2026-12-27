@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
@@ -23,18 +23,17 @@ export function ScrollBlueTube({
   scrub = 0.5,
   strokeWidth = 34,
 }: ScrollBlueTubeProps) {
-  const uid = useId().replace(/:/g, '');
-  const pathRefs = useRef<(SVGPathElement | null)[]>([]);
+  const pathRef = useRef<SVGPathElement | null>(null);
 
   useEffect(() => {
     const trigger = triggerRef.current;
-    const paths = pathRefs.current.filter((p): p is SVGPathElement => p !== null);
-    if (!trigger || paths.length === 0) return;
+    const path = pathRef.current;
+    if (!trigger || !path) return;
 
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const length = paths[0].getTotalLength();
+    const length = path.getTotalLength();
 
-    gsap.set(paths, {
+    gsap.set(path, {
       strokeDasharray: length,
       strokeDashoffset: prefersReduced ? 0 : length,
     });
@@ -42,7 +41,7 @@ export function ScrollBlueTube({
     if (prefersReduced) return;
 
     const ctx = gsap.context(() => {
-      gsap.to(paths, {
+      gsap.to(path, {
         strokeDashoffset: 0,
         ease: 'none',
         scrollTrigger: {
@@ -57,12 +56,6 @@ export function ScrollBlueTube({
     return () => ctx.revert();
   }, [triggerRef, start, end, scrub, d]);
 
-  const setRef = (index: number) => (el: SVGPathElement | null) => {
-    pathRefs.current[index] = el;
-  };
-
-  const shadowFilter = `${uid}-shadow`;
-
   return (
     <div
       aria-hidden="true"
@@ -73,33 +66,17 @@ export function ScrollBlueTube({
         preserveAspectRatio="xMidYMin slice"
         className="w-full h-full"
         fill="none"
+        style={{ filter: 'drop-shadow(4px 16px 11px rgba(0, 62, 152, 0.24))' }}
       >
-        <defs>
-          <filter id={shadowFilter} x="-30%" y="-30%" width="160%" height="160%">
-            <feGaussianBlur stdDeviation="12" />
-          </filter>
-        </defs>
-
-        {/* Soft ambient ground shadow for lifted depth */}
+        {/* Single solid blue tube with non-scaling pixel stroke so seams match across sections */}
         <path
-          ref={setRef(0)}
-          d={d}
-          stroke="rgba(0, 62, 152, 0.28)"
-          strokeWidth={strokeWidth + 4}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          transform="translate(4, 18)"
-          filter={`url(#${shadowFilter})`}
-        />
-
-        {/* Single solid blue tube */}
-        <path
-          ref={setRef(1)}
+          ref={pathRef}
           d={d}
           stroke="#0a8dff"
           strokeWidth={strokeWidth}
           strokeLinecap="round"
           strokeLinejoin="round"
+          vectorEffect="non-scaling-stroke"
         />
       </svg>
     </div>

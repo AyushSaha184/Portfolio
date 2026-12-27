@@ -149,6 +149,10 @@ video {
 }
 
 .goal-gradient {
+  display: inline-block;
+  padding-bottom: 0.48em;
+  margin-bottom: -0.48em;
+  padding-right: 0.12em;
   background: linear-gradient(92deg, #00c5cc 0%, #9b7bf7 36%, #00c88c 68%, #2c9bff 100%);
   -webkit-background-clip: text;
   background-clip: text;

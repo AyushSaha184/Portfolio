@@ -4,8 +4,8 @@ import { WaterRippleBars } from './WaterRippleBars';
 import { GlassButton } from './GlassSurface';
 
 const CARD_GAP_PX = 28;
-const SWIPE_COOLDOWN_MS = 550;
-const TOUCH_COOLDOWN_MS = 380;
+const SWIPE_COOLDOWN_MS = 180;
+const TOUCH_COOLDOWN_MS = 160;
 
 export function SkillsSection() {
   const [index, setIndex] = useState(0);
@@ -415,7 +415,7 @@ export function SkillsSection() {
                   transform: `translate3d(calc(-50% + ${xOffset}px), ${translateY}px, 0) scale(${scale}) rotateY(${rotateY}deg) skewY(${skewY}deg)`,
                   transformOrigin: offset > 0 ? 'left center' : offset < 0 ? 'right center' : 'center center',
                   transition:
-                    'transform 680ms cubic-bezier(0.22, 1, 0.36, 1), opacity 520ms cubic-bezier(0.22, 1, 0.36, 1), filter 520ms cubic-bezier(0.22, 1, 0.36, 1)',
+                    'transform 320ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms cubic-bezier(0.22, 1, 0.36, 1), filter 240ms cubic-bezier(0.22, 1, 0.36, 1)',
                   willChange: 'transform, opacity',
                   pointerEvents: isActive ? 'auto' : 'none',
                 }}

@@ -51,7 +51,7 @@ export function HeroSection() {
             </GlassLink>
 
             <GlassLink
-              href="#skills"
+              href="#projects"
               className="glass-btn-light hidden sm:inline-flex min-h-[48px] items-center justify-center px-6 py-3.5 rounded-full text-[#0f1318] text-[15px] font-semibold tracking-[-0.01em] transition-transform duration-300 hover:-translate-y-[2px]"
               options={{ radius: 26, rim: 1.1, blur: 2, reflect: true }}
             >
